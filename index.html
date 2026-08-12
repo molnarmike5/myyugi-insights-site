@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyYugi Insights</title>
+  <meta name="description" content="Ein privater Yu-Gi-Oh-Tracker für Ranked-Matches und Turniere.">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>📊</text></svg>">
+
+  <style>
+    :root {
+      --bg: #0E1116;
+      --surface: #111419;
+      --border: #262B34;
+      --text: #E6E9EF;
+      --muted: #8B93A1;
+      --accent: #4C93FF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    .card {
+      max-width: 32rem;
+      width: 100%;
+      padding: 2.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; font-weight: 600; }
+
+    .sub { margin: 0 0 1.5rem; color: var(--accent); font-size: 0.875rem; }
+
+    p { margin: 0 0 1rem; color: var(--muted); }
+
+    p:last-child { margin-bottom: 0; }
+
+    .note {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>MyYugi Insights</h1>
+    <p class="sub">Ein privater Yu-Gi-Oh-Tracker</p>
+
+    <p>
+      Erfasst Ranked-Matches und Turnierrunden und wertet sie ehrlich aus — mit
+      Konfidenzintervallen statt mit Zahlen, die aus drei Spielen eine Wahrheit machen.
+    </p>
+
+    <p class="note">
+      Hier entsteht noch eine richtige Seite. Bis dahin gibt es nichts zu sehen.
+    </p>
+  </main>
+</body>
+</html>
