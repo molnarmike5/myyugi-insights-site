@@ -1,76 +1,283 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyYugi Insights</title>
-  <meta name="description" content="Ein privater Yu-Gi-Oh-Tracker für Ranked-Matches und Turniere.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyYugi Insights — Track. Analyze. Improve.</title>
+<meta name="description" content="Eine private Analyse-App für Yu-Gi-Oh!: Matches erfassen, Matchups verstehen, besser spielen. Für Windows und Android, deine Daten bleiben bei dir.">
+<link rel="icon" href="img/mark.png">
+<style>
+  :root{
+    --bg:#0D0F12; --surface:#16191F; --sunken:#0A0C0F; --raised:#1E222A;
+    --border:#262B34; --text:#E6E9EF; --dim:#8B93A1; --muted:#626B7A;
+    --accent:#4C93FF; --accent-hi:#6BA6FF; --accent-sub:#16233A;
+    --win:#34D399; --loss:#F4566E;
+    --radius:14px; --wrap:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font:16px/1.65 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{color:var(--accent-hi)}
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>📊</text></svg>">
+  /* ---- header ---- */
+  header{position:sticky;top:0;z-index:10;background:rgba(13,15,18,.86);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .bar{display:flex;align-items:center;gap:12px;height:62px}
+  .bar img{width:40px;height:40px;border-radius:9px}
+  /* Eigene Zeilenhöhe: die 1.65 des Fließtexts riss Name und Zusatz weit auseinander. */
+  .bar .name{line-height:1.2}
+  .bar b{font-size:16px;font-weight:600;display:block}
+  .bar span{color:var(--muted);font-size:10.5px;letter-spacing:.5px;text-transform:uppercase}
+  .bar nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
+  .bar nav a{color:var(--dim)}
+  .bar nav a:hover{color:var(--text)}
+  @media(max-width:680px){.bar nav{display:none}}
 
-  <style>
-    :root {
-      --bg: #0E1116;
-      --surface: #111419;
-      --border: #262B34;
-      --text: #E6E9EF;
-      --muted: #8B93A1;
-      --accent: #4C93FF;
-    }
+  /* ---- hero ---- */
+  .hero{padding:86px 0 64px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:-40% 20% auto;height:420px;
+    background:radial-gradient(ellipse at center,rgba(76,147,255,.16),transparent 65%);
+    pointer-events:none}
+  .hero h1{font-size:clamp(34px,6vw,56px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+  .hero .claim{color:var(--accent);font-size:13px;letter-spacing:2.4px;
+    text-transform:uppercase;font-weight:600;margin-bottom:18px}
+  .hero p{max-width:620px;margin:20px auto 0;color:var(--dim);font-size:18px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border-radius:10px;
+    font-weight:600;font-size:15px;border:1px solid var(--border);transition:.15s}
+  .btn.primary{background:var(--accent);color:#04122B;border-color:var(--accent)}
+  .btn.primary:hover{background:var(--accent-hi);color:#04122B}
+  .btn.ghost{color:var(--text);background:var(--surface)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--text)}
+  .hint{margin-top:14px;color:var(--muted);font-size:13px}
 
-    * { box-sizing: border-box; }
+  /* ---- sections ---- */
+  section{padding:72px 0;border-top:1px solid var(--border)}
+  .eyebrow{color:var(--accent);font-size:11.5px;letter-spacing:2px;
+    text-transform:uppercase;font-weight:600;margin-bottom:12px}
+  h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.01em;margin-bottom:14px}
+  .lead{color:var(--dim);max-width:660px;margin-bottom:38px}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1.6;
-    }
+    /* 228 statt 268: bei 1080 Seitenbreite passen damit vier Kacheln in eine Reihe. Vorher blieb
+     die vierte allein in der zweiten stehen, was wie ein Versehen aussah. Der Dreier-Block bleibt
+     dreispaltig, weil auto-fit leere Spuren einzieht. */
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(228px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:22px 20px}
+  .card h3{font-size:16px;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .card p{color:var(--dim);font-size:14px}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
 
-    .card {
-      max-width: 32rem;
-      width: 100%;
-      padding: 2.5rem 2rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
+  /* ---- sample insight ---- */
+  .insight{background:var(--sunken);border:1px solid var(--border);
+    border-radius:var(--radius);padding:26px 28px;margin-top:26px}
+  .insight .tag{display:inline-block;font-size:11px;letter-spacing:1.4px;font-weight:600;
+    color:var(--accent);background:var(--accent-sub);padding:4px 10px;border-radius:6px}
+  .insight q{display:block;font-size:19px;margin:14px 0 8px;line-height:1.45}
+  .insight small{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
 
-    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; font-weight: 600; }
+  /* ---- shots ---- */
+  .shots{display:grid;gap:20px;grid-template-columns:1.55fr 1fr;align-items:start}
+  @media(max-width:820px){.shots{grid-template-columns:1fr}}
+  .shot{background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:10px;overflow:hidden}
+  .shot img{width:100%;display:block;border-radius:8px}
+  .shot figcaption{color:var(--muted);font-size:12.5px;padding:11px 4px 3px;text-align:center}
+  .phones{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 
-    .sub { margin: 0 0 1.5rem; color: var(--accent); font-size: 0.875rem; }
+  /* ---- steps ---- */
+  ol.steps{list-style:none;counter-reset:s;display:grid;gap:14px;max-width:720px}
+  ol.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--border);
+    border-radius:11px;padding:17px 20px 17px 58px;position:relative;color:var(--dim);font-size:14.5px}
+  ol.steps li::before{content:counter(s);position:absolute;left:19px;top:16px;
+    width:24px;height:24px;border-radius:50%;background:var(--accent-sub);color:var(--accent);
+    font-weight:700;font-size:13px;display:grid;place-items:center}
+  ol.steps b{color:var(--text);font-weight:600}
 
-    p { margin: 0 0 1rem; color: var(--muted); }
-
-    p:last-child { margin-bottom: 0; }
-
-    .note {
-      margin-top: 1.5rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.875rem;
-    }
-  </style>
+  footer{border-top:1px solid var(--border);padding:40px 0 56px;color:var(--muted);font-size:13px}
+  footer p+p{margin-top:10px}
+</style>
 </head>
 <body>
-  <main class="card">
-    <h1>MyYugi Insights</h1>
-    <p class="sub">Ein privater Yu-Gi-Oh-Tracker</p>
 
+<header>
+  <div class="wrap bar">
+    <img src="img/mark.png" alt="">
+    <div class="name">
+      <b>MyYugi Insights</b>
+      <span>Track. Analyze. Improve.</span>
+    </div>
+    <nav>
+      <a href="#was">Funktionen</a>
+      <a href="#bilder">Bilder</a>
+      <a href="#daten">Deine Daten</a>
+      <a href="#laden">Herunterladen</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="claim">Yu-Gi-Oh! Match-Tracker</p>
+    <h1>Dein Spiel, in Zahlen<br>die dir etwas sagen.</h1>
     <p>
-      Erfasst Ranked-Matches und Turnierrunden und wertet sie ehrlich aus — mit
-      Konfidenzintervallen statt mit Zahlen, die aus drei Spielen eine Wahrheit machen.
+      Erfasse deine Duelle in unter acht Sekunden — online wie am Tisch. MyYugi Insights
+      rechnet daraus heraus, was dich tatsächlich Spiele kostet: welches Matchup, welcher
+      Spielzug, welche Tageszeit.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#laden">Herunterladen</a>
+      <a class="btn ghost" href="#was">Was es kann</a>
+    </div>
+    <p class="hint">Windows und Android · kostenlos · ohne Konto nutzbar</p>
+  </div>
+</div>
+
+<section id="was">
+  <div class="wrap">
+    <p class="eyebrow">Was es macht</p>
+    <h2>Nicht noch eine Tabelle.</h2>
+    <p class="lead">
+      Eine Siegquote allein sagt wenig. Interessant wird es erst, wenn man weiß, <em>woran</em>
+      sie hängt — und ob die Zahl überhaupt genug Spiele hinter sich hat, um etwas zu bedeuten.
     </p>
 
-    <p class="note">
-      Hier entsteht noch eine richtige Seite. Bis dahin gibt es nichts zu sehen.
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--accent)"></span>Schnell erfasst</h3>
+        <p>
+          Deck, Gegner-Archetyp, Würfelwurf, Ergebnis je Spiel samt Zugreihenfolge. Die
+          Zugreihenfolge wird vorgeschlagen und bleibt änderbar — den Wurf gewinnen und trotzdem
+          hinten anfangen ist eine echte Entscheidung.
+        </p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--win)"></span>Ehrliche Auswertung</h3>
+        <p>
+          Jede Aussage kommt mit Stichprobengröße und Konfidenzintervall. Was noch zu dünn ist,
+          wird nicht behauptet, sondern zeigt an, wie viele Spiele ihm noch fehlen.
+        </p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--loss)"></span>Turniere inklusive</h3>
+        <p>
+          Locals bis Regional, mit Rundenzahl nach Turnierordnung und Top-Cut. Runden sind
+          gewöhnliche Matches — jede Auswertung der App gilt für sie genauso.
+        </p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--accent)"></span>Auf allen Geräten</h3>
+        <p>
+          Am Rechner erfassen, am Handy nachsehen. Die Synchronisation ist freiwillig und lässt
+          sich jederzeit abschalten — ohne Konto funktioniert alles Weitere unverändert.
+        </p>
+      </div>
+    </div>
+
+    <div class="insight">
+      <span class="tag">Beispiel aus der Auswertung</span>
+      <q>„Snake-Eye kostet dich am meisten. Es sind 18&nbsp;% deiner Matches und du gewinnst
+         38&nbsp;% davon, gegenüber 65&nbsp;% sonst.“</q>
+      <small>n=53 · 26 %–51 % · Konfidenz 75 %</small>
+    </div>
+  </div>
+</section>
+
+<section id="bilder">
+  <div class="wrap">
+    <p class="eyebrow">Bilder</p>
+    <h2>Dieselbe App, zwei Größen.</h2>
+    <p class="lead">
+      Das Layout richtet sich nach dem Platz, nicht nach dem Gerät: breit nebeneinander,
+      schmal untereinander — und was auf ein Telefon nicht gehört, fällt dort weg.
     </p>
-  </main>
+
+    <div class="shots">
+      <figure class="shot">
+        <img src="img/desktop-dashboard.png" alt="Dashboard der Windows-Anwendung mit Kennzahlen, Archetyp-Tabelle und Verlauf">
+        <figcaption>Windows · Dashboard</figcaption>
+      </figure>
+      <div class="phones">
+        <figure class="shot">
+          <img src="img/phone-dashboard.png" alt="Dashboard auf dem Telefon">
+          <figcaption>Android · Dashboard</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/phone-online.png" alt="Online-Play-Seite auf dem Telefon">
+          <figcaption>Android · Online Play</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="daten">
+  <div class="wrap">
+    <p class="eyebrow">Deine Daten</p>
+    <h2>Bleiben bei dir.</h2>
+    <p class="lead">
+      Die App ist zuerst eine lokale Anwendung. Alles landet in einer Datenbank auf deinem
+      Gerät, und sie funktioniert vollständig ohne Netz und ohne Konto.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Kein Konto nötig</h3>
+        <p>Anmelden musst du dich nur, wenn du zwischen Geräten abgleichen willst. Meldest du
+           dich ab, bleibt jedes Match, jede Season und jedes Deck auf dem Gerät liegen.</p>
+      </div>
+      <div class="card">
+        <h3>Keine Werbung, kein Tracking</h3>
+        <p>Es gibt keine Analytik, keine Werbenetzwerke und nichts, was im Hintergrund
+           irgendwohin gemeldet wird.</p>
+      </div>
+      <div class="card">
+        <h3>Sicherungen automatisch</h3>
+        <p>Vor jedem Start und vor allem Destruktiven wird eine Sicherung angelegt. Löschen
+           kannst du dein Konto samt Cloud-Daten selbst, jederzeit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="laden">
+  <div class="wrap">
+    <p class="eyebrow">Herunterladen</p>
+    <h2>Loslegen.</h2>
+    <p class="lead">
+      Beide Fassungen liegen bei den Releases auf GitHub. Die Android-Fassung wird als APK
+      verteilt und nicht über den Play Store — die Installation braucht deshalb einen Schritt mehr.
+    </p>
+
+    <div class="cta" style="justify-content:flex-start;margin:0 0 34px">
+      <a class="btn primary" href="https://github.com/">Windows herunterladen</a>
+      <a class="btn ghost" href="https://github.com/">Android (APK)</a>
+    </div>
+
+    <ol class="steps">
+      <li><b>APK herunterladen</b> — von der Releases-Seite, direkt auf dem Telefon.</li>
+      <li><b>Installation aus dieser Quelle erlauben</b> — Android fragt beim Öffnen einmalig
+          danach. Die Rückfrage ist normal für Apps außerhalb des Play Stores.</li>
+      <li><b>Öffnen und loslegen</b> — ein Deck anlegen, ein Match erfassen. Die Auswertung
+          füllt sich von selbst.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--dim)">MyYugi Insights</b> — ein privates, nicht kommerzielles Projekt.</p>
+    <p>
+      Yu-Gi-Oh! ist eine Marke von Konami. Dieses Projekt steht in keiner Verbindung zu Konami
+      oder YGOPRODeck und wird von diesen weder unterstützt noch geprüft.
+    </p>
+  </div>
+</footer>
+
 </body>
 </html>
