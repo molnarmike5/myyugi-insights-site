@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -118,6 +118,7 @@
       <a href="#bilder">Bilder</a>
       <a href="#daten">Deine Daten</a>
       <a href="#laden">Herunterladen</a>
+      <a href="https://github.com/molnarmike5/MyYugiInsights">GitHub</a>
     </nav>
   </div>
 </header>
@@ -131,11 +132,23 @@
       rechnet daraus heraus, was dich tatsächlich Spiele kostet: welches Matchup, welcher
       Spielzug, welche Tageszeit.
     </p>
+    <!--
+      Die Knöpfe laden hier wirklich herunter, statt an eine Stelle weiter unten zu springen,
+      an der dann noch einmal ein Knopf steht. Wer die Seite öffnet, um die App zu holen, soll
+      sie holen können, ohne vorher etwas zu lesen.
+
+      /releases/latest/download/… ist eine feste Adresse auf die jeweils neueste Fassung. Sie
+      bleibt gültig, solange die Dateinamen im Release gleich bleiben — deshalb dürfen die sich
+      nie ändern, sonst zeigen diese beiden Knöpfe ins Leere.
+    -->
     <div class="cta">
-      <a class="btn primary" href="#laden">Herunterladen</a>
-      <a class="btn ghost" href="#was">Was es kann</a>
+      <a class="btn primary" href="https://github.com/molnarmike5/MyYugiInsights/releases/latest/download/MyYugiInsights.exe">Windows herunterladen</a>
+      <a class="btn ghost" href="https://github.com/molnarmike5/MyYugiInsights/releases/latest/download/MyYugiInsights.apk">Android (APK)</a>
+      <a class="btn ghost" href="https://github.com/molnarmike5/MyYugiInsights">Quellcode auf GitHub</a>
     </div>
-    <p class="hint">Windows und Android · kostenlos · ohne Konto nutzbar</p>
+    <!-- Der Verweis nach unten bleibt, nur leiser: er war vorher ein Knopf und stand damit
+         gleichberechtigt neben dem Herunterladen. -->
+    <p class="hint">Windows und Android · kostenlos · ohne Konto nutzbar · <a href="#was">Was es kann</a></p>
   </div>
 </div>
 
@@ -255,8 +268,9 @@
     </p>
 
     <div class="cta" style="justify-content:flex-start;margin:0 0 34px">
-      <a class="btn primary" href="https://github.com/">Windows herunterladen</a>
-      <a class="btn ghost" href="https://github.com/">Android (APK)</a>
+      <a class="btn primary" href="https://github.com/molnarmike5/MyYugiInsights/releases/latest/download/MyYugiInsights.exe">Windows herunterladen</a>
+      <a class="btn ghost" href="https://github.com/molnarmike5/MyYugiInsights/releases/latest/download/MyYugiInsights.apk">Android (APK)</a>
+      <a class="btn ghost" href="https://github.com/molnarmike5/MyYugiInsights/releases">Alle Releases</a>
     </div>
 
     <ol class="steps">
