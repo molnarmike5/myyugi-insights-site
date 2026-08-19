@@ -86,13 +86,21 @@
   .insight small{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
 
   /* ---- shots ---- */
-  .shots{display:grid;gap:20px;grid-template-columns:1.55fr 1fr;align-items:start}
-  @media(max-width:820px){.shots{grid-template-columns:1fr}}
+  /* Zwei Reihen: breite Aufnahmen oben, Telefone darunter. Nicht nebeneinander wie zuvor —
+     ein Fensterbild und ein Telefonbild haben so verschiedene Seitenverhältnisse, dass eines
+     von beiden immer entweder winzig oder abgeschnitten aussieht. */
+  .shots{display:grid;gap:20px}
+  .desktops{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:820px){.desktops{grid-template-columns:1fr}}
   .shot{background:var(--surface);border:1px solid var(--border);
     border-radius:var(--radius);padding:10px;overflow:hidden}
   .shot img{width:100%;display:block;border-radius:8px}
   .shot figcaption{color:var(--muted);font-size:12.5px;padding:11px 4px 3px;text-align:center}
-  .phones{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  /* Drei Telefone nebeneinander, auf schmalen Fenstern zwei. Nicht auf eines herunter: ein
+     Telefonbild über die volle Breite wird höher als der Bildschirm und die Reihe zerfällt
+     in drei Bildschirmlängen Scrollen. */
+  .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:820px){.phones{grid-template-columns:1fr 1fr}}
 
   /* ---- steps ---- */
   ol.steps{list-style:none;counter-reset:s;display:grid;gap:14px;max-width:720px}
@@ -211,22 +219,38 @@
     <h2>Dieselbe App, zwei Größen.</h2>
     <p class="lead">
       Das Layout richtet sich nach dem Platz, nicht nach dem Gerät: breit nebeneinander,
-      schmal untereinander — und was auf ein Telefon nicht gehört, fällt dort weg.
+      schmal untereinander — und was auf ein Telefon nicht gehört, fällt dort weg. Dieselben
+      Zahlen, dieselben Seiten, dieselbe Datenbank; nur anders angeordnet.
     </p>
 
     <div class="shots">
-      <figure class="shot">
-        <img src="img/desktop-dashboard.png" alt="Dashboard der Windows-Anwendung mit Kennzahlen, Archetyp-Tabelle und Verlauf">
-        <figcaption>Windows · Dashboard</figcaption>
-      </figure>
+      <div class="desktops">
+        <figure class="shot">
+          <img src="img/desktop-dashboard.png" loading="lazy"
+               alt="Dashboard der Windows-Anwendung: Siegquote, Form der letzten 15 Partien, meistgespieltes Deck und eine Tabelle der Gegner-Archetypen">
+          <figcaption>Windows · Dashboard</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/desktop-online.png" loading="lazy"
+               alt="Online Play auf Windows: Saisonkennzahlen und darunter die Zeitleiste der Partien mit Ergebnis, Gegner und Zugreihenfolge">
+          <figcaption>Windows · Online Play</figcaption>
+        </figure>
+      </div>
       <div class="phones">
         <figure class="shot">
-          <img src="img/phone-dashboard.png" alt="Dashboard auf dem Telefon">
+          <img src="img/phone-dashboard.jpeg" loading="lazy"
+               alt="Dashboard auf dem Telefon: dieselben Kennzahlen, untereinander statt nebeneinander">
           <figcaption>Android · Dashboard</figcaption>
         </figure>
         <figure class="shot">
-          <img src="img/phone-online.png" alt="Online-Play-Seite auf dem Telefon">
+          <img src="img/phone-online.jpeg" loading="lazy"
+               alt="Online Play auf dem Telefon: Reiter, zwei Filter nebeneinander und die Zeitleiste der Partien">
           <figcaption>Android · Online Play</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/phone-events.jpeg" loading="lazy"
+               alt="Events auf dem Telefon: Liste besuchter Turniere mit Bilanz, Platzierung und gespieltem Deck">
+          <figcaption>Android · Events</figcaption>
         </figure>
       </div>
     </div>
